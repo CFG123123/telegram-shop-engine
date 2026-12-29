@@ -1,7 +1,12 @@
+from typing import TYPE_CHECKING
+
 from sqlalchemy import CheckConstraint, ForeignKey
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.models.base import BaseModel
+
+if TYPE_CHECKING:
+    from app.models.product import Product
 
 
 class Inventory(BaseModel):
@@ -20,12 +25,17 @@ class Inventory(BaseModel):
             "reserved_quantity <= quantity",
             name="ck_inventory_reserved_lte_quantity",
         ),
+        CheckConstraint(
+            "low_stock_threshold >= 0",
+            name="ck_inventory_low_stock_threshold_non_negative",
+        ),
     )
 
     product_id: Mapped[int] = mapped_column(
         ForeignKey("products.id", ondelete="CASCADE"),
         unique=True,
         nullable=False,
+        index=True,
     )
 
     quantity: Mapped[int] = mapped_column(
@@ -44,6 +54,7 @@ class Inventory(BaseModel):
     )
 
     product: Mapped["Product"] = relationship(
+        "Product",
         back_populates="inventory",
     )
 

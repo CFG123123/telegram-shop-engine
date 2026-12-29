@@ -1,3 +1,5 @@
+from typing import TYPE_CHECKING
+
 from sqlalchemy import (
     CheckConstraint,
     ForeignKey,
@@ -6,6 +8,10 @@ from sqlalchemy import (
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.models.base import BaseModel
+
+if TYPE_CHECKING:
+    from app.models.cart import Cart
+    from app.models.product import Product
 
 
 class CartItem(BaseModel):
@@ -26,11 +32,13 @@ class CartItem(BaseModel):
     cart_id: Mapped[int] = mapped_column(
         ForeignKey("carts.id", ondelete="CASCADE"),
         nullable=False,
+        index=True,
     )
 
     product_id: Mapped[int] = mapped_column(
         ForeignKey("products.id", ondelete="RESTRICT"),
         nullable=False,
+        index=True,
     )
 
     quantity: Mapped[int] = mapped_column(
@@ -39,7 +47,10 @@ class CartItem(BaseModel):
     )
 
     cart: Mapped["Cart"] = relationship(
+        "Cart",
         back_populates="items",
     )
 
-    product: Mapped["Product"] = relationship()
+    product: Mapped["Product"] = relationship(
+        "Product",
+    )

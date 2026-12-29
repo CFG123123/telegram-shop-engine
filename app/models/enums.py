@@ -1,12 +1,12 @@
-from enum import Enum
+from enum import StrEnum
 
 
-class UserRole(str, Enum):
+class UserRole(StrEnum):
     CUSTOMER = "customer"
     ADMIN = "admin"
 
 
-class OrderStatus(str, Enum):
+class OrderStatus(StrEnum):
     PENDING = "pending"
     AWAITING_PAYMENT = "awaiting_payment"
     PAID = "paid"
@@ -17,12 +17,12 @@ class OrderStatus(str, Enum):
     REFUNDED = "refunded"
 
 
-class DiscountType(str, Enum):
+class DiscountType(StrEnum):
     PERCENTAGE = "percentage"
     FIXED_AMOUNT = "fixed_amount"
 
 
-class PaymentStatus(str, Enum):
+class PaymentStatus(StrEnum):
     PENDING = "pending"
     SUCCESS = "success"
     FAILED = "failed"
@@ -30,5 +30,5 @@ class PaymentStatus(str, Enum):
     REFUNDED = "refunded"
 
 
-class PaymentProvider(str, Enum):
+class PaymentProvider(StrEnum):
     SANDBOX = "sandbox"

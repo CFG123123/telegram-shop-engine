@@ -1,5 +1,6 @@
 from datetime import datetime
 from decimal import Decimal
+from typing import TYPE_CHECKING
 
 from sqlalchemy import (
     Boolean,
@@ -15,6 +16,9 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 from app.models.base import BaseModel
 from app.models.enums import DiscountType
 
+if TYPE_CHECKING:
+    from app.models.order import Order
+
 
 class Discount(BaseModel):
     __tablename__ = "discounts"
@@ -23,6 +27,10 @@ class Discount(BaseModel):
         CheckConstraint(
             "value > 0",
             name="ck_discounts_value_positive",
+        ),
+        CheckConstraint(
+            "discount_type != 'percentage' OR value <= 100",
+            name="ck_discounts_percentage_max_100",
         ),
         CheckConstraint(
             "max_uses IS NULL OR max_uses > 0",
@@ -43,6 +51,10 @@ class Discount(BaseModel):
         CheckConstraint(
             "min_order_amount >= 0",
             name="ck_discounts_min_order_non_negative",
+        ),
+        CheckConstraint(
+            "starts_at IS NULL OR expires_at IS NULL OR expires_at >= starts_at",
+            name="ck_discounts_expiry_after_start",
         ),
     )
 
@@ -106,5 +118,6 @@ class Discount(BaseModel):
     )
 
     orders: Mapped[list["Order"]] = relationship(
+        "Order",
         back_populates="discount",
     )

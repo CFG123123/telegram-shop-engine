@@ -1,4 +1,5 @@
 from decimal import Decimal
+from typing import TYPE_CHECKING
 
 from sqlalchemy import (
     Boolean,
@@ -13,6 +14,10 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.models.base import BaseModel
 
+if TYPE_CHECKING:
+    from app.models.category import Category
+    from app.models.inventory import Inventory
+
 
 class Product(BaseModel):
     __tablename__ = "products"
@@ -26,7 +31,11 @@ class Product(BaseModel):
             "compare_at_price IS NULL OR compare_at_price >= price",
             name="ck_products_compare_price",
         ),
-        Index("ix_products_category_active", "category_id", "is_active"),
+        Index(
+            "ix_products_category_active",
+            "category_id",
+            "is_active",
+        ),
     )
 
     category_id: Mapped[int] = mapped_column(
@@ -87,11 +96,14 @@ class Product(BaseModel):
     )
 
     category: Mapped["Category"] = relationship(
+        "Category",
         back_populates="products",
     )
 
     inventory: Mapped["Inventory | None"] = relationship(
+        "Inventory",
         back_populates="product",
         cascade="all, delete-orphan",
         uselist=False,
+        single_parent=True,
     )

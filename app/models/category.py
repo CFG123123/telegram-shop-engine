@@ -1,11 +1,29 @@
-from sqlalchemy import Boolean, ForeignKey, String, Text
+from typing import TYPE_CHECKING
+
+from sqlalchemy import (
+    Boolean,
+    CheckConstraint,
+    ForeignKey,
+    String,
+    Text,
+)
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.models.base import BaseModel
 
+if TYPE_CHECKING:
+    from app.models.product import Product
+
 
 class Category(BaseModel):
     __tablename__ = "categories"
+
+    __table_args__ = (
+        CheckConstraint(
+            "sort_order >= 0",
+            name="ck_categories_sort_order_non_negative",
+        ),
+    )
 
     name: Mapped[str] = mapped_column(
         String(120),
@@ -32,6 +50,7 @@ class Category(BaseModel):
     parent_id: Mapped[int | None] = mapped_column(
         ForeignKey("categories.id", ondelete="SET NULL"),
         nullable=True,
+        index=True,
     )
 
     is_active: Mapped[bool] = mapped_column(
@@ -46,14 +65,17 @@ class Category(BaseModel):
     )
 
     parent: Mapped["Category | None"] = relationship(
+        "Category",
         back_populates="children",
         remote_side="Category.id",
     )
 
     children: Mapped[list["Category"]] = relationship(
+        "Category",
         back_populates="parent",
     )
 
     products: Mapped[list["Product"]] = relationship(
+        "Product",
         back_populates="category",
     )

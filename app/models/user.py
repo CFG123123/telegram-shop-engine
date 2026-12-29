@@ -1,9 +1,15 @@
+from typing import TYPE_CHECKING
+
 from sqlalchemy import BigInteger, String
 from sqlalchemy import Enum as SAEnum
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.models.base import BaseModel
 from app.models.enums import UserRole
+
+if TYPE_CHECKING:
+    from app.models.cart import Cart
+    from app.models.order import Order
 
 
 class User(BaseModel):
@@ -53,11 +59,13 @@ class User(BaseModel):
     )
 
     cart: Mapped["Cart | None"] = relationship(
+        "Cart",
         back_populates="user",
         cascade="all, delete-orphan",
         uselist=False,
     )
 
     orders: Mapped[list["Order"]] = relationship(
+        "Order",
         back_populates="user",
     )

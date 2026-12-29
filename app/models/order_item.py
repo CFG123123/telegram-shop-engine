@@ -1,4 +1,5 @@
 from decimal import Decimal
+from typing import TYPE_CHECKING
 
 from sqlalchemy import (
     CheckConstraint,
@@ -9,6 +10,10 @@ from sqlalchemy import (
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.models.base import BaseModel
+
+if TYPE_CHECKING:
+    from app.models.order import Order
+    from app.models.product import Product
 
 
 class OrderItem(BaseModel):
@@ -27,16 +32,22 @@ class OrderItem(BaseModel):
             "line_total >= 0",
             name="ck_order_items_line_total_non_negative",
         ),
+        CheckConstraint(
+            "line_total = quantity * unit_price",
+            name="ck_order_items_line_total_matches_quantity",
+        ),
     )
 
     order_id: Mapped[int] = mapped_column(
         ForeignKey("orders.id", ondelete="CASCADE"),
         nullable=False,
+        index=True,
     )
 
     product_id: Mapped[int | None] = mapped_column(
         ForeignKey("products.id", ondelete="SET NULL"),
         nullable=True,
+        index=True,
     )
 
     product_name: Mapped[str] = mapped_column(
@@ -64,7 +75,10 @@ class OrderItem(BaseModel):
     )
 
     order: Mapped["Order"] = relationship(
+        "Order",
         back_populates="items",
     )
 
-    product: Mapped["Product | None"] = relationship()
+    product: Mapped["Product | None"] = relationship(
+        "Product",
+    )

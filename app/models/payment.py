@@ -1,4 +1,5 @@
 from decimal import Decimal
+from typing import TYPE_CHECKING
 
 from sqlalchemy import (
     CheckConstraint,
@@ -11,6 +12,9 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.models.base import BaseModel
 from app.models.enums import PaymentProvider, PaymentStatus
+
+if TYPE_CHECKING:
+    from app.models.order import Order
 
 
 class Payment(BaseModel):
@@ -74,5 +78,6 @@ class Payment(BaseModel):
     )
 
     order: Mapped["Order"] = relationship(
+        "Order",
         back_populates="payments",
     )

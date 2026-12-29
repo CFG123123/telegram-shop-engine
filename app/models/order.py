@@ -1,4 +1,5 @@
 from decimal import Decimal
+from typing import TYPE_CHECKING
 
 from sqlalchemy import (
     CheckConstraint,
@@ -12,6 +13,12 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.models.base import BaseModel
 from app.models.enums import OrderStatus
+
+if TYPE_CHECKING:
+    from app.models.discount import Discount
+    from app.models.order_item import OrderItem
+    from app.models.payment import Payment
+    from app.models.user import User
 
 
 class Order(BaseModel):
@@ -34,6 +41,10 @@ class Order(BaseModel):
             "discount_amount <= subtotal",
             name="ck_orders_discount_lte_subtotal",
         ),
+        CheckConstraint(
+            "total_amount = subtotal - discount_amount",
+            name="ck_orders_total_matches_subtotal",
+        ),
     )
 
     order_number: Mapped[str] = mapped_column(
@@ -52,6 +63,7 @@ class Order(BaseModel):
     discount_id: Mapped[int | None] = mapped_column(
         ForeignKey("discounts.id", ondelete="SET NULL"),
         nullable=True,
+        index=True,
     )
 
     discount_code: Mapped[str | None] = mapped_column(
@@ -112,19 +124,23 @@ class Order(BaseModel):
     )
 
     user: Mapped["User"] = relationship(
+        "User",
         back_populates="orders",
     )
 
     discount: Mapped["Discount | None"] = relationship(
+        "Discount",
         back_populates="orders",
     )
 
     items: Mapped[list["OrderItem"]] = relationship(
+        "OrderItem",
         back_populates="order",
         cascade="all, delete-orphan",
     )
 
     payments: Mapped[list["Payment"]] = relationship(
+        "Payment",
         back_populates="order",
         cascade="all, delete-orphan",
     )
