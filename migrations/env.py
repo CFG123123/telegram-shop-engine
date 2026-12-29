@@ -6,25 +6,20 @@ from sqlalchemy import pool
 from sqlalchemy.engine import Connection
 from sqlalchemy.ext.asyncio import create_async_engine
 
+import app.models  # noqa: F401
 from app.core.config import settings
 from app.database.base import Base
 
-# Alembic configuration
 config = context.config
 
-
-# Logging configuration
 if config.config_file_name is not None:
     fileConfig(config.config_file_name)
 
 
-# SQLAlchemy metadata
 target_metadata = Base.metadata
 
 
 def run_migrations_offline() -> None:
-    """Run migrations without creating an Engine."""
-
     context.configure(
         url=settings.database_url.render_as_string(hide_password=False),
         target_metadata=target_metadata,
@@ -38,8 +33,6 @@ def run_migrations_offline() -> None:
 
 
 def do_run_migrations(connection: Connection) -> None:
-    """Run migrations using an existing connection."""
-
     context.configure(
         connection=connection,
         target_metadata=target_metadata,
@@ -51,8 +44,6 @@ def do_run_migrations(connection: Connection) -> None:
 
 
 async def run_async_migrations() -> None:
-    """Create an async database engine and run migrations."""
-
     connectable = create_async_engine(
         settings.database_url,
         poolclass=pool.NullPool,
@@ -66,8 +57,6 @@ async def run_async_migrations() -> None:
 
 
 def run_migrations_online() -> None:
-    """Run migrations in online mode."""
-
     asyncio.run(run_async_migrations())
 
 

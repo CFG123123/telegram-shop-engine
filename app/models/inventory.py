@@ -1,0 +1,52 @@
+from sqlalchemy import CheckConstraint, ForeignKey
+from sqlalchemy.orm import Mapped, mapped_column, relationship
+
+from app.models.base import BaseModel
+
+
+class Inventory(BaseModel):
+    __tablename__ = "inventory"
+
+    __table_args__ = (
+        CheckConstraint(
+            "quantity >= 0",
+            name="ck_inventory_quantity_non_negative",
+        ),
+        CheckConstraint(
+            "reserved_quantity >= 0",
+            name="ck_inventory_reserved_non_negative",
+        ),
+        CheckConstraint(
+            "reserved_quantity <= quantity",
+            name="ck_inventory_reserved_lte_quantity",
+        ),
+    )
+
+    product_id: Mapped[int] = mapped_column(
+        ForeignKey("products.id", ondelete="CASCADE"),
+        unique=True,
+        nullable=False,
+    )
+
+    quantity: Mapped[int] = mapped_column(
+        default=0,
+        nullable=False,
+    )
+
+    reserved_quantity: Mapped[int] = mapped_column(
+        default=0,
+        nullable=False,
+    )
+
+    low_stock_threshold: Mapped[int] = mapped_column(
+        default=5,
+        nullable=False,
+    )
+
+    product: Mapped["Product"] = relationship(
+        back_populates="inventory",
+    )
+
+    @property
+    def available_quantity(self) -> int:
+        return self.quantity - self.reserved_quantity
